@@ -31,7 +31,7 @@ MAIN = [
  (2, "RUSSIA · NUCLEAR", "5 dead at Sarov weapons centre",
   "Powder charge self-detonated Thu night at conventional ammo site; disclosed Fri. Fire out, radiation normal, no public threat.",
   "Reuters · AP — OFFICIAL, not a nuclear accident"),
- (3, "UKRAINE · WAR", "Ukraine hits Sverdlov explosives plant",
+ (3, "UKRAINE · WAR", "Ukraine hits Sverdlov plant",
   "Strike overnight into Fri on Dzerzhinsk plant + 53rd GRAU Arsenal; governor: 2 industrial sites damaged by drones.",
   "Reuters · Ukraine General Staff — REPORTED"),
  (4, "GAZA · AID", "Displacement sites 'disaster zones'",
@@ -97,19 +97,22 @@ ALSO = [
  (41, "Baroda beat Vidarbha by 7 wkts, 167/3 chasing 162; final vs Andhra Sun", "Hollywoodbets · TWN"),
 ]
 
-def card(d, x, y, w, h, item):
+def card(d, x, y, w, h, item, dark=False):
     n, tag, head, body, src = item
-    d.rounded_rectangle([x, y, x + w, y + h], 7, fill=PAPER, outline=(205, 198, 175), width=1)
-    d.ellipse([x + 6, y + 6, x + 30, y + 30], fill=COBALT)
+    bg = COBALT if dark else PAPER
+    fg = (255, 255, 255) if dark else INK
+    body_fg = (225, 232, 255) if dark else (45, 48, 60)
+    d.rounded_rectangle([x, y, x + w, y + h], 7, fill=bg, outline=(205, 198, 175), width=1)
+    d.ellipse([x + 6, y + 6, x + 30, y + 30], fill=MUSTARD if dark else COBALT)
     fnum = font(FB, 13)
     tw = d.textlength(str(n), font=fnum)
-    d.text((x + 18 - tw / 2, y + 10), str(n), font=fnum, fill=(255, 255, 255))
-    d.text((x + 36, y + 7), tag, font=font(FB, 10), fill=RED)
-    d.text((x + 36, y + 19), head, font=font(FB, 14.5), fill=INK)
+    d.text((x + 18 - tw / 2, y + 10), str(n), font=fnum, fill=INK if dark else (255, 255, 255))
+    d.text((x + 36, y + 7), tag, font=font(FB, 10), fill=MUSTARD if dark else RED)
+    d.text((x + 36, y + 19), head, font=font(FB, 14.5), fill=fg)
     yy = y + 37
     for line in wrap(d, body, font(FR, 10.5), w - 16)[:3]:
-        d.text((x + 8, yy), line, font=font(FR, 10.5), fill=(45, 48, 60)); yy += 12
-    d.text((x + 8, y + h - 14), src, font=font(FB, 9), fill=TEAL)
+        d.text((x + 8, yy), line, font=font(FR, 10.5), fill=body_fg); yy += 12
+    d.text((x + 8, y + h - 14), src, font=font(FB, 9), fill=MUSTARD if dark else TEAL)
 
 def pin(d, x, y, c=RED):
     d.ellipse([x - 5, y - 5, x + 5, y + 5], fill=c, outline=(255, 255, 255), width=1)
@@ -134,16 +137,16 @@ def render(path="entry.png"):
     d.text((262, 6), "FRIDAY 4 DECEMBER 2026", font=font(FS, 31), fill=(255, 255, 255))
     d.text((264, 46), "WORLD NEWS IN ONE IMAGE — 41 STORIES, TWO SOURCES EACH", font=font(FB, 13), fill=MUSTARD)
     d.text((264, 66), "13 lead stories numbered 1–13 · also 14–41 at right · date-checked below", font=font(FR, 11), fill=(215, 225, 255))
-    d.rectangle([760, 0, 1024, 88], fill=MUSTARD)
-    d.text((772, 8), "DAY IN NUMBERS", font=font(FB, 11), fill=INK)
-    d.text((772, 26), "64 dead Papua/Kendari · -6,000 US jobs", font=font(FB, 12.5), fill=INK)
-    d.text((772, 45), "BTC ~$51,100 · RBI 6.00% · Brent ~$93", font=font(FB, 12.5), fill=INK)
-    d.text((772, 64), "5 dead Sarov · Yoon 23 yrs · gold $3,735", font=font(FB, 12.5), fill=INK)
+    d.rectangle([760, 0, 1024, 88], fill=COBALT_D)
+    d.text((772, 8), "DAY IN NUMBERS", font=font(FB, 11), fill=MUSTARD)
+    d.text((772, 26), "64 dead Papua/Kendari · -6,000 US jobs", font=font(FB, 12.5), fill=(255, 255, 255))
+    d.text((772, 45), "BTC ~$51,100 · RBI 6.00% · Brent ~$93", font=font(FB, 12.5), fill=(255, 255, 255))
+    d.text((772, 64), "5 dead Sarov · Yoon 23 yrs · gold $3,735", font=font(FB, 12.5), fill=(255, 255, 255))
     # --- 12 lead cards 2-13, two columns
     cw, ch, gap, x0, y0 = 300, 88, 8, 8, 96
     for i, item in enumerate(MAIN):
         cx = x0 + (i % 2) * (cw + gap); cy = y0 + (i // 2) * (ch + gap)
-        card(d, cx, cy, cw, ch, item)
+        card(d, cx, cy, cw, ch, item, dark=(((i // 2) + (i % 2)) % 2 == 1) ^ (i < 2))
     # --- hero story 1, bottom-left, cobalt panel with scene
     hx, hy, hw, hh = 8, 660, 608, 140
     d.rounded_rectangle([hx, hy, hx + hw, hy + hh], 9, fill=COBALT_D)
@@ -169,8 +172,8 @@ def render(path="entry.png"):
     d.text((hx+14, hy+hh-20), "Reuters · AP — OFFICIAL", font=font(FB, 11), fill=MUSTARD)
     # --- mustard strip under hero: scoreboard
     sy = 806
-    d.rectangle([8, sy, 616, sy+130], fill=MUSTARD)
-    d.text((18, sy+8), "FRIDAY SCOREBOARD — MARKETS & SPORT", font=font(FB, 13), fill=INK)
+    d.rectangle([8, sy, 616, sy+130], fill=COBALT)
+    d.text((18, sy+8), "FRIDAY SCOREBOARD — MARKETS & SPORT", font=font(FB, 13), fill=MUSTARD)
     rows = ["Sensex 83,796.94 (+0.52%) · Nifty 25,698.90 · STOXX 600 654.91 (-0.25%)",
             "Brent ~$93 · Gold ~$3,735/oz · BTC ~$51,100 (tests $50k, low since Aug 2024)",
             "Abu Dhabi FP1: Verstappen 1:26.381, Leclerc +0.254, Hamilton +0.292",
@@ -178,7 +181,7 @@ def render(path="entry.png"):
             "Valverde extends at Real Madrid to 2031 · KL Rahul India ODI vice-captain"]
     yy = sy + 30
     for r in rows:
-        d.text((18, yy), "> " + r, font=font(FB, 12.5), fill=INK); yy += 19
+        d.text((18, yy), "> " + r, font=font(FB, 12.5), fill=(255, 255, 255)); yy += 19
     # --- ALSO column, bright right
     ax, ay, aw = 624, 96, 392
     d.rounded_rectangle([ax, ay, ax+aw, 800], 8, fill=(255, 255, 255), outline=(205,198,175), width=1)
@@ -208,7 +211,7 @@ def render(path="entry.png"):
     for line in dc:
         d.text((dx+10, yy), line, font=font(FR, 10.5), fill=(235, 240, 255)); yy += 13.5
     # --- ticker bottom
-    d.rectangle([0, 944, 1024, 1024], fill=INK)
+    d.rectangle([0, 944, 1024, 1024], fill=MUSTARD)
     d.rectangle([0, 944, 118, 1024], fill=RED)
     d.text((12, 962), "FRI 4 DEC", font=font(FB, 17), fill=(255,255,255))
     d.text((12, 986), "2026", font=font(FB, 17), fill=(255,255,255))
@@ -217,7 +220,7 @@ def render(path="entry.png"):
             "OPENAI ~$50BN FLAT +++ SAUDI INTERCEPTS HOUTHI MISSILE +++ VERSTAPPEN FASTEST FP1")
     yy = 952
     for line in wrap(d, tick, font(FB, 15), 884):
-        d.text((128, yy), line, font=font(FB, 15), fill=MUSTARD); yy += 21
+        d.text((128, yy), line, font=font(FB, 15), fill=INK); yy += 21
     img.save(path, optimize=True)
     return path
 
